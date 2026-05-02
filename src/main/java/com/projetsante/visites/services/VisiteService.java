@@ -42,12 +42,25 @@ public class VisiteService {
     public Visite creerVisite(CreateVisiteResource resource) {
         Visite visite = new Visite();
         visite.setGrossesseId(resource.getGrossesseId());
-        visite.setPatienteId(resource.getPatienteId());          // id_personne_concernee (V5)
+        // Ignorer patienteId si absent ou invalide (ex: "0" quand non transmis depuis le frontend)
+        String pid = resource.getPatienteId();
+        if (pid != null && !pid.equals("0") && !pid.isBlank()) {
+            visite.setPatienteId(pid);
+        }
         visite.setProfessionnelId(resource.getProfessionnelId());
         visite.setTypeConsultationId(1L);                        // Consultation prénatale (V13 seed)
         visite.setStatutConsultationId(1L);                      // PROGRAMMEE (V13 seed)
         visite.setStatut("PROGRAMMEE");                          // Dénormalisé pour affichage frontend
-        visite.setDateHeureDebut(LocalDateTime.now());
+        if (resource.getDateVisite() != null && !resource.getDateVisite().isBlank()) {
+            try {
+                visite.setDateHeureDebut(java.time.LocalDate.parse(resource.getDateVisite()).atStartOfDay());
+            } catch (Exception ignored) {
+                visite.setDateHeureDebut(LocalDateTime.now());
+            }
+        } else {
+            visite.setDateHeureDebut(LocalDateTime.now());
+        }
+        visite.setTitre(resource.getTitre());
         visite.setResumeConsultation(resource.getNotes());
         return visiteRepository.save(visite);
     }
@@ -55,8 +68,32 @@ public class VisiteService {
     @Transactional
     public Visite modifierVisite(Long id, CreateVisiteResource resource) {
         Visite visite = getVisite(id);
-        visite.setResumeConsultation(resource.getNotes());
-        return visiteRepository.save(visite);
+        if (resource.getTitre() != null) visite.setTitre(resource.getTitre());
+        if (resource.getNotes() != null) visite.setResumeConsultation(resource.getNotes());
+        if (resource.getDateVisite() != null && !resource.getDateVisite().isBlank()) {
+            try {
+                visite.setDateHeureDebut(java.time.LocalDate.parse(resource.getDateVisite()).atStartOfDay());
+            } catch (Exception ignored) {}
+        }
+        visiteRepository.save(visite);
+
+        if (resource.getMesures() != null) {
+            mesureRepository.deleteByVisiteId(visite.getId());
+            for (CreateMesureResource resource_mesure : resource.getMesures()) {
+                java.util.Optional<TypeMesure> typeOpt = typeMesureRepository.findByCode(resource_mesure.getCode());
+                if (typeOpt.isPresent()) {
+                    Mesure mesure = new Mesure();
+                    mesure.setVisite(visite);
+                    mesure.setTypeMesure(typeOpt.get());
+                    mesure.setValeur(resource_mesure.getValeurNum());
+                    mesure.setValeurTexte(resource_mesure.getValeurTexte());
+                    mesure.setDateMesure(LocalDateTime.now());
+                    mesureRepository.save(mesure);
+                }
+            }
+        }
+        return visiteRepository.findById(visite.getId())
+                .orElseThrow(() -> new RuntimeException("Visite introuvable : " + visite.getId()));
     }
 
     @Transactional

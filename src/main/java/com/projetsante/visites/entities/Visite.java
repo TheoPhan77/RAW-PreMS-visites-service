@@ -47,6 +47,27 @@ public class Visite {
     @Column(name = "date_consultation_realisee")
     private LocalDateTime dateHeureFin;
 
+    @Column(name = "cree_le", updatable = false)
+    private LocalDateTime creeLe;
+
+    @Column(name = "modifie_le")
+    private LocalDateTime modifieLe;
+
+    // Titre personnalisé (optionnel — affiché à la place de "Visite #ID")
+    @Column(name = "titre", length = 150)
+    private String titre;
+
+    @jakarta.persistence.PrePersist
+    protected void onCreate() {
+        creeLe = LocalDateTime.now();
+        modifieLe = LocalDateTime.now();
+    }
+
+    @jakarta.persistence.PreUpdate
+    protected void onUpdate() {
+        modifieLe = LocalDateTime.now();
+    }
+
     // Notes cliniques (BDD V5 : notes)
     @JsonProperty("notes")
     @Column(name = "notes")
