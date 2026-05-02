@@ -1,46 +1,58 @@
 package com.projetsante.visites.entities;
-
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.Instant;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDateTime;
 import java.util.List;
-
 @Entity
-@Table(name = "visite")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Table(name = "consultation")
+@Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class Visite {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_visite")
+    @Column(name = "id_consultation")
     private Long id;
 
-    // Référence vers la grossesse dans patient-service
-    @Column(name = "id_grossesse", nullable = false)
+    // Grossesse concernée (BDD V5 : id_grossesse)
+    @Column(name = "id_grossesse")
     private Long grossesseId;
 
-    // Référence vers la structure dans le system
-    @Column(name = "id_structure", nullable = false)
-    private Long structureId;
+    // Patiente concernée (BDD V5 : id_personne_concernee)
+    @Column(name = "id_personne_concernee", length = 8)
+    private String patienteId;
 
-    // Référence vers le professionnel dans authentication-service
-    @Column(name = "id_professionnel", nullable = false)
-    private Long professionnelId;
+    // Professionnel de santé (BDD V5 : id_professionnel)
+    @Column(name = "id_professionnel", length = 8)
+    private String professionnelId;
 
-    @Column(name = "date_visite", nullable = false)
-    private Instant dateVisite;
+    // Type de consultation FK (BDD V5 : id_type_consultation)
+    @Column(name = "id_type_consultation")
+    private Long typeConsultationId;
 
-    @Column(name = "notes", columnDefinition = "TEXT")
-    private String notes;
+    // Statut FK (BDD V5 : id_statut_consultation)
+    @Column(name = "id_statut_consultation")
+    private Long statutConsultationId;
+
+    // Statut texte dénormalisé pour affichage rapide (hors V5, pratique frontend)
+    @Column(name = "statut", length = 20)
+    private String statut;
+
+    // Date prévue (BDD V5 : date_consultation_prevue)
+    @JsonProperty("dateVisite")
+    @Column(name = "date_consultation_prevue")
+    private LocalDateTime dateHeureDebut;
+
+    // Date réalisée (BDD V5 : date_consultation_realisee)
+    @Column(name = "date_consultation_realisee")
+    private LocalDateTime dateHeureFin;
+
+    // Notes cliniques (BDD V5 : notes)
+    @JsonProperty("notes")
+    @Column(name = "notes")
+    private String resumeConsultation;
 
     @OneToMany(mappedBy = "visite", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties("visite")
     private List<Mesure> mesures;
-
-    @PrePersist
-    public void prePersist() {
-        if (dateVisite == null) dateVisite = Instant.now();
-    }
 }

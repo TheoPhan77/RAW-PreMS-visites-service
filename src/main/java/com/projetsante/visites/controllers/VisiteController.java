@@ -1,6 +1,8 @@
 package com.projetsante.visites.controllers;
 
+import com.projetsante.visites.entities.Mesure;
 import com.projetsante.visites.entities.Visite;
+import com.projetsante.visites.resources.CreateMesureResource;
 import com.projetsante.visites.resources.CreateVisiteResource;
 import com.projetsante.visites.services.VisiteService;
 import lombok.RequiredArgsConstructor;
@@ -16,33 +18,45 @@ public class VisiteController {
 
     private final VisiteService visiteService;
 
-    // GET /visites/grossesse/{grossesseId} → historique des visites d'une grossesse
-    @GetMapping("/grossesse/{grossesseId}")
-    public List<Visite> getVisitesGrossesse(@PathVariable Long grossesseId) {
-        return visiteService.getVisitesGrossesse(grossesseId);
+    @GetMapping
+    public List<Visite> getAllVisites() {
+        return visiteService.listerVisites();
     }
 
-    // GET /visites/{id} → détail d'une visite
+    @GetMapping("/grossesse/{grossesseId}")
+    public List<Visite> getVisitesGrossesse(@PathVariable Long grossesseId) {
+        return visiteService.getVisitesByGrossesse(grossesseId);
+    }
+
+    @GetMapping("/patiente/{patienteId}")
+    public List<Visite> getVisitesPatiente(@PathVariable String patienteId) {
+        return visiteService.getVisitesByPatiente(patienteId);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Visite> getVisite(@PathVariable Long id) {
         return ResponseEntity.ok(visiteService.getVisite(id));
     }
 
-    // POST /visites → crée une visite avec ses mesures
-    // X-Professionnel-Id injecté par la Gateway depuis le token JWT
     @PostMapping
     public ResponseEntity<Visite> creerVisite(
             @RequestBody CreateVisiteResource resource,
-            @RequestHeader("X-Professionnel-Id") Long professionnelId) {
-        return ResponseEntity.ok(visiteService.creerVisite(resource, professionnelId));
+            @RequestHeader(value = "X-Professionnel-Id", required = false) String professionnelId) {
+        resource.setProfessionnelId(professionnelId);
+        return ResponseEntity.ok(visiteService.creerVisite(resource));
     }
 
-    // PUT /visites/{id} → modifie les notes d'une visite
     @PutMapping("/{id}")
     public ResponseEntity<Visite> modifierVisite(
             @PathVariable Long id,
-            @RequestBody CreateVisiteResource resource,
-            @RequestHeader("X-Professionnel-Id") Long professionnelId) {
-        return ResponseEntity.ok(visiteService.modifierVisite(id, resource, professionnelId));
+            @RequestBody CreateVisiteResource resource) {
+        return ResponseEntity.ok(visiteService.modifierVisite(id, resource));
+    }
+
+    @PostMapping("/{id}/mesures")
+    public ResponseEntity<Mesure> ajouterMesure(
+            @PathVariable Long id,
+            @RequestBody CreateMesureResource resource) {
+        return ResponseEntity.ok(visiteService.ajouterMesure(id, resource));
     }
 }

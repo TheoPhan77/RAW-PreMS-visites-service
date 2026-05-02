@@ -5,5 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface TypeMesureRepository extends JpaRepository<TypeMesure, String> {
+public interface TypeMesureRepository extends JpaRepository<TypeMesure, Long> {
+    java.util.Optional<TypeMesure> findByCode(String code);
 }

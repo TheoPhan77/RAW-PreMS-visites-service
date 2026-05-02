@@ -1,11 +1,9 @@
 package com.projetsante.visites.resources;
-
 import lombok.Data;
-import java.util.List;
-
 @Data
 public class CreateVisiteResource {
     private Long grossesseId;
+    private String patienteId;    // id_personne_concernee en BDD V5
+    private String professionnelId;
     private String notes;
-    private List<CreateMesureResource> mesures;
 }

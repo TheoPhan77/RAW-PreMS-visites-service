@@ -1,5 +1,4 @@
 package com.projetsante.visites.services;
-
 import com.projetsante.visites.dao.repositories.MesureRepository;
 import com.projetsante.visites.dao.repositories.TypeMesureRepository;
 import com.projetsante.visites.dao.repositories.VisiteRepository;
@@ -11,65 +10,70 @@ import com.projetsante.visites.resources.CreateVisiteResource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
 import java.util.List;
-
 @Service
 @Slf4j
 @RequiredArgsConstructor
 public class VisiteService {
-
     private final VisiteRepository visiteRepository;
     private final MesureRepository mesureRepository;
     private final TypeMesureRepository typeMesureRepository;
 
-    public List<Visite> getVisitesGrossesse(Long grossesseId) {
-        return visiteRepository.findByGrossesseIdOrderByDateVisiteDesc(grossesseId);
+    public List<Visite> listerVisites() {
+        return visiteRepository.findAll();
     }
 
     public Visite getVisite(Long id) {
         return visiteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Visite introuvable"));
+                .orElseThrow(() -> new RuntimeException("Visite introuvable : " + id));
     }
 
-    public Visite creerVisite(CreateVisiteResource resource, Long professionnelId) {
-        log.info("Nouvelle visite pour la grossesse {}", resource.getGrossesseId());
+    public List<Visite> getVisitesByGrossesse(Long grossesseId) {
+        return visiteRepository.findByGrossesseId(grossesseId);
+    }
 
-        // Créer la visite
+    public List<Visite> getVisitesByPatiente(String patienteId) {
+        return visiteRepository.findByPatienteId(patienteId);
+    }
+
+    @Transactional
+    public Visite creerVisite(CreateVisiteResource resource) {
         Visite visite = new Visite();
         visite.setGrossesseId(resource.getGrossesseId());
-        visite.setProfessionnelId(professionnelId);
-        visite.setNotes(resource.getNotes());
-        visite = visiteRepository.save(visite);
-
-        // Enregistrer les mesures associées
-        if (resource.getMesures() != null) {
-            for (CreateMesureResource m : resource.getMesures()) {
-                // Récupérer ou créer le type de mesure
-                TypeMesure typeMesure = typeMesureRepository.findById(m.getCode())
-                        .orElse(null);
-
-                Mesure mesure = new Mesure();
-                mesure.setVisite(visite);
-                mesure.setTypeMesure(typeMesure);
-                mesure.setValeurNum(m.getValeurNum());
-                mesure.setValeurTexte(m.getValeurTexte());
-                mesure.setUnite(m.getUnite());
-                mesureRepository.save(mesure);
-            }
-        }
-
-        return visite;
+        visite.setPatienteId(resource.getPatienteId());          // id_personne_concernee (V5)
+        visite.setProfessionnelId(resource.getProfessionnelId());
+        visite.setTypeConsultationId(1L);                        // Consultation prénatale (V13 seed)
+        visite.setStatutConsultationId(1L);                      // PROGRAMMEE (V13 seed)
+        visite.setStatut("PROGRAMMEE");                          // Dénormalisé pour affichage frontend
+        visite.setDateHeureDebut(LocalDateTime.now());
+        visite.setResumeConsultation(resource.getNotes());
+        return visiteRepository.save(visite);
     }
 
-    public Visite modifierVisite(Long id, CreateVisiteResource resource, Long professionnelId) {
+    @Transactional
+    public Visite modifierVisite(Long id, CreateVisiteResource resource) {
         Visite visite = getVisite(id);
-
-        if (!visite.getProfessionnelId().equals(professionnelId)) {
-            throw new RuntimeException("Vous n'êtes pas autorisé à modifier cette visite");
-        }
-
-        visite.setNotes(resource.getNotes());
+        visite.setResumeConsultation(resource.getNotes());
         return visiteRepository.save(visite);
+    }
+
+    @Transactional
+    public Mesure ajouterMesure(Long visiteId, CreateMesureResource resource) {
+        Visite visite = getVisite(visiteId);
+        TypeMesure type = typeMesureRepository.findByCode(resource.getCode())
+                .orElseThrow(() -> new RuntimeException("Type de mesure introuvable : " + resource.getCode()));
+        Mesure mesure = new Mesure();
+        mesure.setVisite(visite);
+        mesure.setTypeMesure(type);
+        mesure.setValeur(resource.getValeurNum());
+        mesure.setValeurTexte(resource.getValeurTexte());
+        mesure.setDateMesure(LocalDateTime.now());
+        return mesureRepository.save(mesure);
+    }
+
+    public List<TypeMesure> listerTypesMesure() {
+        return typeMesureRepository.findAll();
     }
 }
