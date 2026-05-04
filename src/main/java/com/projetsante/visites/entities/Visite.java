@@ -73,6 +73,59 @@ public class Visite {
     @Column(name = "notes")
     private String resumeConsultation;
 
+    // ── Auteur de la visite ───────────────────────────────────────────────────
+    @Column(name = "cree_par_id", length = 30)
+    private String creeParId;
+
+    @Column(name = "cree_par_nom", length = 100)
+    private String creeParNom;
+
+    // ── Examen clinique (par visite) ──────────────────────────────────────────
+    @Column(name = "saignements", length = 30)
+    private String saignements;
+
+    @Column(name = "fievre")
+    private Boolean fievre;
+
+    @Column(name = "febricite_mesure")
+    private java.math.BigDecimal febriciteMesure;
+
+    @Column(name = "ecoulement_liquide", length = 20)
+    private String ecoulementLiquide;
+
+    @Column(name = "depigmentation_peau")
+    private Boolean depigmentationPeau;
+
+    @Column(name = "hta_systolique")
+    private Integer htaSystolique;
+
+    @Column(name = "hta_diastolique")
+    private Integer htaDiastolique;
+
+    @Column(name = "perimetre_brachial")
+    private java.math.BigDecimal perimetreBrachial;
+
+    @Column(name = "hauteur_uterine")
+    private java.math.BigDecimal hauteurUterine;
+
+    @Column(name = "position_foetus", length = 30)
+    private String positionFoetus;
+
+    @Column(name = "drepanocytose")
+    private Boolean drepanocytose;
+
+    @Column(name = "diabete_preexistant")
+    private Boolean diabetePreexistant;
+
+    @Column(name = "diabete_preexistant_glycemie", length = 50)
+    private String diabetePreexistantGlycemie;
+
+    @Column(name = "diabete_gestationnel")
+    private Boolean diabeteGestationnel;
+
+    @Column(name = "diabete_gestationnel_desc", length = 200)
+    private String diabeteGestionnelDesc;
+
     @OneToMany(mappedBy = "visite", cascade = CascadeType.ALL)
     @JsonIgnoreProperties("visite")
     private List<Mesure> mesures;

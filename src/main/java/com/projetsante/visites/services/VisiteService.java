@@ -62,6 +62,9 @@ public class VisiteService {
         }
         visite.setTitre(resource.getTitre());
         visite.setResumeConsultation(resource.getNotes());
+        visite.setCreeParId(resource.getCreeParId());
+        visite.setCreeParNom(resource.getCreeParNom());
+        mapExamenClinique(visite, resource);
         return visiteRepository.save(visite);
     }
 
@@ -75,6 +78,7 @@ public class VisiteService {
                 visite.setDateHeureDebut(java.time.LocalDate.parse(resource.getDateVisite()).atStartOfDay());
             } catch (Exception ignored) {}
         }
+        mapExamenClinique(visite, resource);
         visiteRepository.save(visite);
 
         if (resource.getMesures() != null) {
@@ -112,5 +116,23 @@ public class VisiteService {
 
     public List<TypeMesure> listerTypesMesure() {
         return typeMesureRepository.findAll();
+    }
+
+    private void mapExamenClinique(Visite visite, CreateVisiteResource r) {
+        if (r.getSaignements() != null)              visite.setSaignements(r.getSaignements());
+        if (r.getFievre() != null)                   visite.setFievre(r.getFievre());
+        if (r.getFebriciteMesure() != null)          visite.setFebriciteMesure(r.getFebriciteMesure());
+        if (r.getEcoulementLiquide() != null)        visite.setEcoulementLiquide(r.getEcoulementLiquide());
+        if (r.getDepigmentationPeau() != null)       visite.setDepigmentationPeau(r.getDepigmentationPeau());
+        if (r.getHtaSystolique() != null)            visite.setHtaSystolique(r.getHtaSystolique());
+        if (r.getHtaDiastolique() != null)           visite.setHtaDiastolique(r.getHtaDiastolique());
+        if (r.getPerimetreBrachial() != null)        visite.setPerimetreBrachial(r.getPerimetreBrachial());
+        if (r.getHauteurUterine() != null)           visite.setHauteurUterine(r.getHauteurUterine());
+        if (r.getPositionFoetus() != null)           visite.setPositionFoetus(r.getPositionFoetus());
+        if (r.getDrepanocytose() != null)            visite.setDrepanocytose(r.getDrepanocytose());
+        if (r.getDiabetePreexistant() != null)       visite.setDiabetePreexistant(r.getDiabetePreexistant());
+        if (r.getDiabetePreexistantGlycemie() != null) visite.setDiabetePreexistantGlycemie(r.getDiabetePreexistantGlycemie());
+        if (r.getDiabeteGestationnel() != null)      visite.setDiabeteGestationnel(r.getDiabeteGestationnel());
+        if (r.getDiabeteGestionnelDesc() != null)    visite.setDiabeteGestionnelDesc(r.getDiabeteGestionnelDesc());
     }
 }
